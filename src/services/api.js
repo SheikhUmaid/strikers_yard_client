@@ -76,6 +76,10 @@ export const fetchMyBookings = () => {
   return authAPI.get("/my-bookings/");
 };
 
+export const fetchBookingDetails = (booking_id) => {
+  return authAPI.get(`/bookings/${booking_id}/`);
+};
+
 export const fetchSiteSettings = () => {
   return authAPI.get("/site-settings/");
 };

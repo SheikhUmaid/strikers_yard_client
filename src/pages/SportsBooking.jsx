@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useSports } from '../hooks/UseSports';
-import { fetchSlots, createBooking, verifyPayment } from '../services/api';
+import { fetchSlots, createBooking, verifyPayment, fetchBookingDetails } from '../services/api';
 import SportSelector from '../components/booking/SportSelector';
 import Calendar from '../components/booking/Calendar';
 import DurationSelector from '../components/booking/DurationSelector';
@@ -231,23 +231,57 @@ export default function SportsBooking() {
 
       const options = {
         key: razorpay_key_id,
-        amount,
+        amount: amount,
         currency: "INR",
         name: "Strikers Yard",
+        description: "Turf Booking",
         order_id: razorpay_order_id,
         prefill: {
           name: storedUser?.name,
           contact: storedUser?.phone_number,
         },
-        handler: async (response) => {
-          await verifyPayment({
-            razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-            is_partial_payment: partial,
-          });
-          toast.success("Payment verified!");
-          setTimeout(() => navigate("/my-bookings"), 200);
+        handler: async function (paymentResponse) {
+          try {
+            await verifyPayment({
+              razorpay_order_id: paymentResponse.razorpay_order_id,
+              razorpay_payment_id: paymentResponse.razorpay_payment_id,
+              razorpay_signature: paymentResponse.razorpay_signature,
+              is_partial_payment: bookingResponse.data.is_partial_payment,
+            });
+            toast.success("Payment verified!");
+            setTimeout(() => navigate("/my-bookings"), 200);
+          } catch (error) {
+            toast.loading("Verifying payment status...", { id: "polling_toast" });
+            
+            let verified = false;
+            for (let i = 0; i < 5; i++) {
+              try {
+                const detailsRes = await fetchBookingDetails(booking_id);
+                if (detailsRes.data.status === 'paid' || detailsRes.data.status === 'partial') {
+                  verified = true;
+                  break;
+                }
+              } catch (e) {
+                console.error("Polling error:", e);
+              }
+              // wait 3 seconds
+              await new Promise(resolve => setTimeout(resolve, 3000));
+            }
+            
+            toast.dismiss("polling_toast");
+            if (verified) {
+              toast.success("Payment verified successfully!");
+              setTimeout(() => navigate("/my-bookings"), 200);
+            } else {
+              toast.success("Payment processing! If the amount was deducted, your booking will be confirmed automatically shortly.", { duration: 6000 });
+              setTimeout(() => navigate("/my-bookings"), 2000);
+            }
+          } finally {
+            setIsProcessingPayment(false);
+          }
+        },
+        theme: {
+          color: "#3399cc"
         },
         modal: {
           ondismiss: () => {
@@ -273,7 +307,6 @@ export default function SportsBooking() {
       toast.error("Failed to initiate booking. If the slot is temporarily locked because of payment failure, please try again later.", {
         duration: 6000,
       });
-    } finally {
       setIsProcessingPayment(false);
     }
   };
