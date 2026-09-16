@@ -20,6 +20,17 @@ export default function App() {
   // const [login,setLogin] = useState(isLoggedIn());
 
   useEffect(() => {
+    const handlePopState = () => {
+      setShowLogin(false);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
     fetchSiteSettings()
       .then((res) => {
         if (res.data) {
