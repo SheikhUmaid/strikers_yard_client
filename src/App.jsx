@@ -15,8 +15,15 @@ export default function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [redirectTo, setRedirectTo] = useState(null);
   const [siteName, setSiteName] = useState("Strikers Yard");
+  const [loggedIn, setLoggedIn] = useState(isLoggedIn());
 
-  const loggedIn = isLoggedIn();
+  useEffect(() => {
+    const handleAuthChange = () => {
+      setLoggedIn(isLoggedIn());
+    };
+    window.addEventListener("authChanged", handleAuthChange);
+    return () => window.removeEventListener("authChanged", handleAuthChange);
+  }, []);
   // const [login,setLogin] = useState(isLoggedIn());
 
   useEffect(() => {
