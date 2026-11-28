@@ -8,7 +8,16 @@ export default function Footer() {
         {/* Logo + Powered by */}
         <div className="flex flex-col items-center gap-2">
           <p className="text-sm text-gray-300">
-            Built by <span className="text-green-400 font-semibold">Zinth Labs</span> Pvt Ltd
+            Built by{" "}
+            <a
+              href="https://zinthlabs.in"
+              target="_blank"
+              rel="noopener"
+              title="Zinth Labs – Web & App Development"
+              className="hover:underline"
+            >
+              <span className="text-green-400 font-semibold">Zinth Labs</span> Pvt Ltd
+            </a>
           </p>
         </div>
         {/* Social Icons */}
