@@ -12,6 +12,28 @@ import { isLoggedIn } from '../services/is_logged_in';
 import PhoneOTPComponent from "../components/Register";
 import toast from "react-hot-toast";
 
+/* -----------------------------
+   PAYMENT SUPPORT CONTACT
+--------------------------------*/
+const SUPPORT_PHONE = "7889479750";
+
+const SupportCallLine = () => (
+  <span className="block mt-1 font-semibold">
+    For any payment issue, call{" "}
+    <a href={`tel:+91${SUPPORT_PHONE}`} className="underline text-emerald-600">
+      {SUPPORT_PHONE}
+    </a>{" "}
+    and we'll get it sorted on call.
+  </span>
+);
+
+const withSupport = (message) => (
+  <span>
+    {message}
+    <SupportCallLine />
+  </span>
+);
+
 
 /* -----------------------------
    FIXED SCRIPT LOADER (NO HOOKS)
@@ -273,7 +295,7 @@ export default function SportsBooking() {
               toast.success("Payment verified successfully!");
               setTimeout(() => navigate("/my-bookings"), 200);
             } else {
-              toast.success("Payment processing! If the amount was deducted, your booking will be confirmed automatically shortly.", { duration: 6000 });
+              toast.success(withSupport("Payment processing! If the amount was deducted, your booking will be confirmed automatically shortly."), { duration: 10000 });
               setTimeout(() => navigate("/my-bookings"), 2000);
             }
           } finally {
@@ -285,8 +307,8 @@ export default function SportsBooking() {
         },
         modal: {
           ondismiss: () => {
-            toast.error("Payment cancelled. If the transaction failed, the selected slot will be released in approximately 12 minutes.", {
-              duration: 6000,
+            toast.error(withSupport("Payment cancelled. If the transaction failed, the selected slot will be released in approximately 12 minutes."), {
+              duration: 10000,
             });
             setIsProcessingPayment(false);
           },
@@ -296,16 +318,16 @@ export default function SportsBooking() {
       const rzp = new window.Razorpay(options);
 
       rzp.on('payment.failed', function (response) {
-        toast.error("Payment failed. If the transaction failed, the selected slot will be released in approximately 12 minutes.", {
-          duration: 6000,
+        toast.error(withSupport("Payment failed. If the transaction failed, the selected slot will be released in approximately 12 minutes."), {
+          duration: 10000,
         });
         setIsProcessingPayment(false);
       });
 
       rzp.open();
     } catch (error) {
-      toast.error("Failed to initiate booking. If the slot is temporarily locked because of payment failure, please try again later.", {
-        duration: 6000,
+      toast.error(withSupport("Failed to initiate booking. If the slot is temporarily locked because of payment failure, please try again later."), {
+        duration: 10000,
       });
       setIsProcessingPayment(false);
     }
@@ -507,6 +529,17 @@ export default function SportsBooking() {
                 Login to Continue
               </button>
             )}
+
+            <p className="text-center text-sm text-emerald-100/80">
+              Facing a payment issue? Call{" "}
+              <a
+                href={`tel:+91${SUPPORT_PHONE}`}
+                className="font-semibold text-emerald-300 underline"
+              >
+                {SUPPORT_PHONE}
+              </a>{" "}
+              and we'll get it done on call.
+            </p>
           </div>
         </div>
       </div>
